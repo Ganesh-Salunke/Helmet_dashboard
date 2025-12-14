@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Helmet Work Dashboard</title>
+    <meta http-equiv="refresh" content="30">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+            background-image: url("{{ url_for('static', filename='bg.jpg') }}");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #FFD54F;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+        }
+
+        h2 {
+            color: #FFFFFF;
+            margin-top: 40px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        #map {
+            width: 100%;
+            height: 450px;
+            border-radius: 10px;
+            border: 2px solid #003366;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Helmet Monitoring Dashboard</h1>
+
+<div class="container">
+
+    <!-- TEMP + HUMIDITY -->
+    <div style="display:flex; gap:30px; margin-bottom:30px;">
+
+        <div class="card" style="flex:1;">
+            <h2 style="color:#ff5722;">Temperature</h2>
+            <div style="font-size:60px; font-weight:bold;">
+                {{ latest_temp }}°C
+            </div>
+        </div>
+
+        <div class="card" style="flex:1;">
+            <h2 style="color:#2196f3;">Humidity</h2>
+            <div style="font-size:60px; font-weight:bold;">
+                {{ latest_humidity }} %
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BUTTON GRAPH -->
+    <h2>Helmet Button Status (ON / OFF)</h2>
+    <div class="card">
+        <div style="height:300px;">
+            <canvas id="buttonChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ACC GRAPH -->
+    <h2>Accelerometer Movement Status (Last 24 Hours)</h2>
+    <div class="card">
+        <canvas id="accChart"></canvas>
+    </div>
+
+    <!-- PIE -->
+    <h2>Daily Working Status</h2>
+    <div class="card" style="width:400px; margin:auto;">
+        <canvas id="pieChart"></canvas>
+    </div>
+
+    <!-- MAP -->
+    <h2>Helmet Location Map</h2>
+    <div class="card">
+        <div id="map"></div>
+    </div>
+
+</div>
+
+<script>
+Chart.defaults.color = "#000";
+
+/* BUTTON CHART */
+new Chart(document.getElementById("buttonChart"), {
+    type: "line",
+    data: {
+        labels: {{ button_labels | tojson }},
+        datasets: [{
+            label: "Helmet Button",
+            data: {{ button_values | tojson }},
+            borderWidth: 2,
+            stepped: true
+        }]
+    },
+    options: {
+        scales: {
+            y: { min: 0, max: 1, ticks: { stepSize: 1 } }
+        }
+    }
+});
+
+/* ACC CHART */
+new Chart(document.getElementById("accChart"), {
+    type: "line",
+    data: {
+        labels: {{ acc_timestamps | tojson }},
+        datasets: [{
+            label: "Movement",
+            data: {{ acc_status | tojson }},
+            borderWidth: 2,
+            stepped: true
+        }]
+    },
+    options: {
+        scales: {
+            y: { min: 0, max: 1, ticks: { stepSize: 1 } }
+        }
+    }
+});
+
+/* PIE */
+new Chart(document.getElementById("pieChart"), {
+    type: "pie",
+    data: {
+        labels: ["Working", "Not Working"],
+        datasets: [{
+            data: [{{ working_pie }}, {{ not_working_pie }}],
+            backgroundColor: ["green", "red"]
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
